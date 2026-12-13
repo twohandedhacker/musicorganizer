@@ -1,0 +1,172 @@
+<Page x:Class="MusicOrganizer.Views.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="Settings">
+    <Page.Resources>
+        <Style x:Key="Section" TargetType="ui:TextBlock">
+            <Setter Property="FontTypography" Value="BodyStrong" />
+            <Setter Property="Margin" Value="0,20,0,8" />
+        </Style>
+        <Style x:Key="Card" TargetType="ui:CardControl" BasedOn="{StaticResource {x:Type ui:CardControl}}">
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+        <Style x:Key="Desc" TargetType="ui:TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel x:Name="Root" Margin="32,16,32,32"
+                    ToggleButton.Checked="AnyChanged" ToggleButton.Unchecked="AnyChanged"
+                    Selector.SelectionChanged="AnyChanged" TextBoxBase.TextChanged="AnyChanged">
+            <ui:TextBlock FontTypography="Title" Text="Settings" />
+            <ui:TextBlock Style="{StaticResource Desc}" FontSize="14" Text="Changes are saved automatically." />
+
+            <!-- Live example -->
+            <Border Margin="0,16,0,0" Padding="16,12" CornerRadius="6"
+                    Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}">
+                <StackPanel>
+                    <ui:TextBlock Style="{StaticResource Desc}" Text="Example result" />
+                    <ui:TextBlock x:Name="ExampleText" FontFamily="Cascadia Mono, Consolas" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Structure -->
+            <ui:TextBlock Style="{StaticResource Section}" Text="How to organize" />
+            <ui:CardControl Style="{StaticResource Card}">
+                <ui:CardControl.Icon><ui:SymbolIcon Symbol="TextBulletListTree24" /></ui:CardControl.Icon>
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <ui:TextBlock Text="Folder structure" />
+                        <ui:TextBlock Style="{StaticResource Desc}" Text="Which folders each song is sorted into" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox x:Name="FolderCombo" MinWidth="260" SelectedIndex="{Binding FolderPreset}" />
+            </ui:CardControl>
+            <Border x:Name="CustomFolderPanel" Margin="0,0,0,4" Padding="16" CornerRadius="6"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                <StackPanel>
+                    <ui:TextBlock Text="Custom folder pattern  (use \ for a new folder level)" Margin="0,0,0,6" />
+                    <ui:TextBox x:Name="CustomFolderBox" Text="{Binding CustomFolderTemplate, UpdateSourceTrigger=PropertyChanged}" />
+                    <ui:TextBlock Style="{StaticResource Desc}" Margin="0,8,0,4" Text="Click to insert:" />
+                    <WrapPanel x:Name="TokenPanel" />
+                </StackPanel>
+            </Border>
+
+            <ui:CardControl Style="{StaticResource Card}">
+                <ui:CardControl.Icon><ui:SymbolIcon Symbol="Rename24" /></ui:CardControl.Icon>
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <ui:TextBlock Text="File names" />
+                        <ui:TextBlock Style="{StaticResource Desc}" Text="Rename files using their tags, or keep them as they are" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox x:Name="FileCombo" MinWidth="260" SelectedIndex="{Binding FilePreset}" />
+            </ui:CardControl>
+            <Border x:Name="CustomFilePanel" Margin="0,0,0,4" Padding="16" CornerRadius="6"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                <StackPanel>
+                    <ui:TextBlock Text="Custom file name pattern (the extension is added for you)" Margin="0,0,0,6" />
+                    <ui:TextBox x:Name="CustomFileBox" Text="{Binding CustomFileTemplate, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+            </Border>
+
+            <ui:CardControl Style="{StaticResource Card}">
+                <ui:CardControl.Icon><ui:SymbolIcon Symbol="ArrowSwap24" /></ui:CardControl.Icon>
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <ui:TextBlock Text="Move or copy" />
+                        <ui:TextBlock Style="{StaticResource Desc}" Text="Copy keeps the original files where they are" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox MinWidth="260" SelectedIndex="{Binding Action}">
+                    <ComboBoxItem Content="Copy files" />
+                    <ComboBoxItem Content="Move files" />
+                </ComboBox>
+            </ui:CardControl>
+
+            <ui:CardControl Style="{StaticResource Card}">
+                <ui:CardControl.Icon><ui:SymbolIcon Symbol="DocumentCopy24" /></ui:CardControl.Icon>
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <ui:TextBlock Text="If a file already exists" />
+                        <ui:TextBlock Style="{StaticResource Desc}" Text="What to do when the destination file is already there" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ComboBox MinWidth="260" SelectedIndex="{Binding Conflict}">
+                    <ComboBoxItem Content="Skip it" />
+                    <ComboBoxItem Content="Keep both (add a number)" />
+                    <ComboBoxItem Content="Replace it" />
+                    <ComboBoxItem Content="Keep the larger file" />
+                </ComboBox>
+            </ui:CardControl>
+
+            <!-- Options -->
+            <ui:TextBlock Style="{StaticResource Section}" Text="Options" />
+            <ui:CardControl Style="{StaticResource Card}" Header="Include files in subfolders">
+                <ui:ToggleSwitch IsChecked="{Binding IncludeSubfolders}" />
+            </ui:CardControl>
+            <ui:CardControl Style="{StaticResource Card}" Header="Use Album Artist for folders when available (keeps albums with guest artists together)">
+                <ui:ToggleSwitch IsChecked="{Binding PreferAlbumArtist}" />
+            </ui:CardControl>
+            <ui:CardControl Style="{StaticResource Card}" Header="Put compilations (albums with many artists) under &quot;Various Artists&quot;">
+                <ui:ToggleSwitch IsChecked="{Binding GroupCompilations}" />
+            </ui:CardControl>
+            <ui:CardControl Style="{StaticResource Card}" Header="Put multi-disc albums into &quot;Disc 1&quot;, &quot;Disc 2&quot;… folders">
+                <ui:ToggleSwitch IsChecked="{Binding DiscSubfolders}" />
+            </ui:CardControl>
+            <ui:CardControl Style="{StaticResource Card}" Header="Move &quot;The&quot; to the end (The Beatles → Beatles, The)">
+                <ui:ToggleSwitch IsChecked="{Binding MoveTheToEnd}" />
+            </ui:CardControl>
+            <ui:CardControl Style="{StaticResource Card}" Header="Two-digit track numbers (01, 02…)">
+                <ui:ToggleSwitch IsChecked="{Binding PadTrackNumbers}" />
+            </ui:CardControl>
+            <ui:CardControl Style="{StaticResource Card}" Header="Bring album art, lyrics (.lrc) and .cue files along">
+                <ui:ToggleSwitch IsChecked="{Binding IncludeCompanionFiles}" />
+            </ui:CardControl>
+            <ui:CardControl Style="{StaticResource Card}" Header="Delete empty folders after moving">
+                <ui:ToggleSwitch IsChecked="{Binding RemoveEmptyFolders}" />
+            </ui:CardControl>
+
+            <!-- Missing tags -->
+            <ui:TextBlock Style="{StaticResource Section}" Text="When a tag is missing, use" />
+            <Border Padding="16" CornerRadius="6" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                <UniformGrid Columns="2">
+                    <StackPanel Margin="0,0,8,8"><ui:TextBlock Style="{StaticResource Desc}" Text="Artist" />
+                        <ui:TextBox Text="{Binding UnknownArtist, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                    <StackPanel Margin="8,0,0,8"><ui:TextBlock Style="{StaticResource Desc}" Text="Album" />
+                        <ui:TextBox Text="{Binding UnknownAlbum, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                    <StackPanel Margin="0,0,8,0"><ui:TextBlock Style="{StaticResource Desc}" Text="Year" />
+                        <ui:TextBox Text="{Binding UnknownYear, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                    <StackPanel Margin="8,0,0,0"><ui:TextBlock Style="{StaticResource Desc}" Text="Genre" />
+                        <ui:TextBox Text="{Binding UnknownGenre, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                </UniformGrid>
+            </Border>
+
+            <!-- File types -->
+            <ui:TextBlock Style="{StaticResource Section}" Text="File types to organize" />
+            <Border Padding="16,10" CornerRadius="6" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                <WrapPanel x:Name="ExtPanel" />
+            </Border>
+
+            <!-- Appearance -->
+            <ui:TextBlock Style="{StaticResource Section}" Text="Appearance" />
+            <ui:CardControl Style="{StaticResource Card}">
+                <ui:CardControl.Icon><ui:SymbolIcon Symbol="DarkTheme24" /></ui:CardControl.Icon>
+                <ui:CardControl.Header><ui:TextBlock Text="App theme" /></ui:CardControl.Header>
+                <ComboBox x:Name="ThemeCombo" MinWidth="200" SelectedIndex="{Binding Theme}">
+                    <ComboBoxItem Content="Use Windows setting" />
+                    <ComboBoxItem Content="Light" />
+                    <ComboBoxItem Content="Dark" />
+                </ComboBox>
+            </ui:CardControl>
+
+            <ui:Button Margin="0,20,0,0" Content="Reset all settings to defaults" Click="Reset_Click">
+                <ui:Button.Icon><ui:SymbolIcon Symbol="ArrowReset24" /></ui:Button.Icon>
+            </ui:Button>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,27 @@
+name: Build Windows app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build single-file exe
+        run: dotnet publish MusicOrganizer.csproj -c Release -o dist
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "v1.0.${{ github.run_number }}" dist/MusicOrganizer.exe
+          --title "Music Organizer 1.0.${{ github.run_number }}"
+          --notes "Download MusicOrganizer.exe below and double-click it. If Windows SmartScreen warns you, click More info, then Run anyway."
